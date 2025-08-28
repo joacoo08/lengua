@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crónicas Marcianas - Expedición Número Tres</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background-color: #0d1b2a;
+            color: #e0e1dd;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        #game-container {
+            width: 800px;
+            max-width: 100%;
+            background-color: #1b263b;
+            border: 4px solid #778da9;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        #game-header {
+            background-color: #415a77;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 4px solid #778da9;
+        }
+        
+        h1 {
+            font-size: 24px;
+            color: #e0e1dd;
+            text-shadow: 2px 2px 0 #000;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            color: #e0e1dd;
+            font-style: italic;
+        }
+        
+        #game-content {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        #scene-container {
+            width: 100%;
+            min-height: 300px;
+            background-color: #0d1b2a;
+            border: 4px solid #415a77;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            image-rendering: pixelated;
+        }
+        
+        #scene-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-bottom: 4px solid #415a77;
+        }
+        
+        #text-container {
+            padding: 15px;
+            background-color: rgba(13, 27, 42, 0.8);
+            border: 2px solid #778da9;
+            margin: 15px;
+            height: 150px;
+            overflow-y: auto;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        
+        #quote {
+            font-style: italic;
+            color: #9d0208;
+            margin-top: 10px;
+            padding: 8px;
+            border-left: 3px solid #9d0208;
+            background-color: rgba(157, 2, 8, 0.1);
+        }
+        
+        #choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+        
+        .choice-btn {
+            background-color: #415a77;
+            color: #e0e1dd;
+            border: 2px solid #778da9;
+            padding: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            text-align: left;
+            transition: all 0.2s;
+        }
+        
+        .choice-btn:hover {
+            background-color: #778da9;
+            transform: translateY(-2px);
+        }
+        
+        .choice-btn:active {
+            transform: translateY(1px);
+        }
+        
+        #restart-btn {
+            background-color: #9d0208;
+            color: #e0e1dd;
+            border: 2px solid #6a040f;
+            padding: 10px 20px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-size: 16px;
+            display: none;
+        }
+        
+        #restart-btn:hover {
+            background-color: #6a040f;
+        }
+        
+        .pixel-art {
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+        
+        .mars-text {
+            color: #9d0208;
+        }
+        
+        @media (max-width: 600px) {
+            #game-container {
+                width: 100%;
+            }
+            
+            #text-container {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="game-header">
+            <h1>CRÓNICAS <span class="mars-text">MARCIANAS</span></h1>
+            <div class="subtitle">La Expedición Número Tres - Un minijuego basado en Ray Bradbury</div>
+        </div>
+        
+        <div id="game-content">
+            <div id="scene-container">
+                <img id="scene-image" class="pixel-art" src="naveinterior.png" alt="Escena marciana">
+            </div>
+            
+            <div id="text-container">
+                <div id="story-text">La nave de la Tercera Expedición aterriza en Marte. El paisaje es rojizo y extrañamente familiar. A lo lejos, se divisa una ciudad que se parece sospechosamente a una típica ciudad estadounidense de los años 20.</div>
+                <div id="quote">"Era verde con blanco, y era Ohio en 1926, y era más grande que una ciudad, y más pequeño que una ciudad, y viejo y nuevo, y estaba allende el tiempo."</div>
+            </div>
+            
+            <div id="choices-container">
+                <button class="choice-btn" onclick="makeChoice(1)">Explorar la ciudad que parece de la Tierra</button>
+                <button class="choice-btn" onclick="makeChoice(2)">Enviar un equipo de reconocimiento primero</button>
+            </div>
+            
+            <button id="restart-btn" onclick="restartGame()">Reiniciar Aventura</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables del juego
+        let currentScene = 0;
+        let hasMetMartians = false;
+        
+        // Escenas del juego
+        const scenes = [
+          {
+                text: "La nave de la Tercera Expedición aterriza en Marte. El paisaje es rojizo y extrañamente familiar. A lo lejos, se divisa una ciudad que se parece sospechosamente a una típica ciudad estadounidense de los años 20.",
+                quote: "\"Era verde con blanco, y era Ohio en 1926, y era más grande que una ciudad, y más pequeño que una ciudad, y viejo y nuevo, y estaba allende el tiempo.\"",
+                image: "naveinterior.png",
+                choices: [
+                    { text: "Explorar la ciudad que parece de la Tierra", nextScene: 1 },
+                    { text: "Enviar un equipo de reconocimiento primero", nextScene: 2 }
+                ]
+            },
+            {
+                text: "Decides explorar la ciudad. Te encuentras con personas que hablan inglés y te reciben como si fueras de la familia. Todo parece demasiado perfecto para ser real.",
+                quote: "\"Los marcianos tenían el aspecto de humanos parecian amables.\"",
+                image: "gente.png",
+                choices: [
+                    { text: "Quedarse y disfrutar de la hospitalidad", nextScene: 3 },
+                    { text: "Investigar más a fondo esta ilusión", nextScene: 4 }
+                ]
+            },
+            {
+                text: "Envías un equipo de reconocimiento. Reportan que la ciudad parece real, pero detectan anomalías energéticas. Algo no cuadra con esta realidad.",
+                quote: "\"¿Ven? ¡Les dije que era una trampa! Nada de esto es real.\"",
+                image: "energia.png",
+                choices: [
+                    { text: "Adentrarse en la ciudad con precaución", nextScene: 5 },
+                    { text: "Abandonar el planeta inmediatamente", nextScene: 6 }
+                ]
+            },
+            {
+                text: "Te dejas llevar por la ilusión. Disfrutas de la compañía de lo que parecen seres queridos fallecidos. Poco a poco, pierdes la noción de tu verdadera misión y tu identidad.",
+                quote: "\"Era tan fácil dejarse llevar. Era tan fácil ser feliz.\"",
+                image: "cena.png",
+                choices: [],
+                ending: "TRAGEDIA",
+                endingText: "La ilusión marciana te atrapa para siempre. Te conviertes en otro recuerdo en la casa de los marcianos, olvidando tu verdadero yo. La expedición número tres desaparece sin dejar rastro."
+            },
+            {
+                text: "Investigas y descubres que todo es una proyección mental de los marcianos. Usan tus propios recuerdos y deseos contra ti. Encuentras a los verdaderos marcianos, seres telepáticos que se alimentan de emociones.",
+                quote: "\"Los marcianos eran antiguos, sabios, y terribles. Leían las mentes como libros abiertos.\"",
+                image: "aliens.png",
+                choices: [
+                    { text: "Intentar comunicarse pacíficamente", nextScene: 7 },
+                    { text: "Usar fuerza para liberar a los compañeros", nextScene: 8 }
+                ]
+            },
+            {
+                text: "Te adentras en la ciudad con precaución. Los marcianos refuerzan la ilusión, mostrándote a seres queridos fallecidos. La tentación de quedarse es abrumadora.",
+                quote: "\"Eran mi madre y mi hermana, muertas hacía veinte años en un accidente automovilistico. Sonreían y abrzaban.\"",
+                image: "familia.png",
+                choices: [
+                    { text: "Ceder a la ilusión y reunirse con los seres queridos", nextScene: 3 },
+                    { text: "Resistir y buscar la verdad", nextScene: 4 }
+                ]
+            },
+            {
+                text: "Decides abandonar el planeta. Despegas rápidamente, dejando atrás la ilusión marciana. La expedición falla, pero sobrevives para contar lo ocurrido.",
+                quote: "\"Marte se desvaneció detrás de nosotros, un sueño rojo, una pesadilla de arenas y vientos.\"",
+                image: "escape.png",
+                choices: [],
+                ending: "SUPERVIVENCIA",
+                endingText: "Logras escapar de Marte, pero la expedición es un fracaso. Regresas a la Tierra con advertencias sobre los peligros de las ilusiones marcianas. Vives para contarlo, pero nunca olvidas lo que casi te atrapa."
+            },
+            {
+                text: "Intentas comunicarte pacíficamente con los marcianos. Descubres que no son maliciosos, solo diferentes. Su forma de interactuar es a través del intercambio de recuerdos y emociones.",
+                quote: "\"No éramos enemigos, sólo dos especies tratando de entendernos a través de un abismo de tiempo y espacio.\"",
+                image:"paz.png",
+                choices: [],
+                ending: "ENTENDIMIENTO",
+                endingText: "Estableces un frágil entendimiento con los marcianos. Liberan a tus compañeros y les permites estudiar Marte desde lejos. La expedición regresa con conocimientos increíbles sobre la vida marciana."
+            },
+            {
+                text: "Usas la fuerza para liberar a tus compañeros. Los marcianos contraatacan con ilusiones más poderosas. La situación se vuelve caótica y peligrosa.",
+                quote: "\"La violencia sólo engendra violencia, incluso en un mundo de espejismos.\"",
+                image: "pelea.png",
+                choices: [
+                    { text: "Intentar retroceder y buscar paz", nextScene: 7 },
+                    { text: "Escapar del planeta inmediatamente", nextScene: 6 }
+                ]
+            }
+        ];
+
+        // Función para hacer una elección
+        function makeChoice(choiceIndex) {
+            const current = scenes[currentScene];
+            const nextSceneId = current.choices[choiceIndex].nextScene;
+            
+            currentScene = nextSceneId;
+            updateScene();
+        }
+
+        // Función para actualizar la escena
+        function updateScene() {
+            const scene = scenes[currentScene];
+            
+            // Actualizar imagen
+            document.getElementById('scene-image').src = scene.image;
+            
+            // Actualizar texto
+            document.getElementById('story-text').textContent = scene.text;
+            document.getElementById('quote').textContent = scene.quote;
+            
+            // Actualizar opciones
+            const choicesContainer = document.getElementById('choices-container');
+            choicesContainer.innerHTML = '';
+            
+            if (scene.choices.length > 0) {
+                scene.choices.forEach((choice, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'choice-btn';
+                    button.textContent = choice.text;
+                    button.onclick = () => makeChoice(index);
+                    choicesContainer.appendChild(button);
+                });
+            } else {
+                // Mostrar final
+                choicesContainer.innerHTML = `<h2>FIN: ${scene.ending}</h2><p>${scene.endingText}</p>`;
+                document.getElementById('restart-btn').style.display = 'block';
+            }
+        }
+
+        // Función para reiniciar el juego
+        function restartGame() {
+            currentScene = 0;
+            document.getElementById('restart-btn').style.display = 'none';
+            updateScene();
+        }
+
+        // Iniciar el juego
+        window.onload = updateScene;
+    </script>
+</body>
+</html>
